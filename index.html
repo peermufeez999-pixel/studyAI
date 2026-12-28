@@ -1,0 +1,486 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyAI — Learn Smarter</title>
+<style>
+:root {
+  --bg:#090d18;
+  --panel:#111827;
+  --card:#182235;
+  --text:#f5f7ff;
+  --muted:#929db2;
+  --accent:#8067ff;
+  --border:#273249;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Inter,system-ui,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+button,input,textarea {font:inherit}
+button {cursor:pointer}
+.app {display:flex;min-height:100vh}
+.sidebar {
+  width:250px;
+  background:#0d1423;
+  border-right:1px solid var(--border);
+  padding:25px 17px;
+  display:flex;
+  flex-direction:column;
+  gap:25px;
+}
+.logo {font-size:25px;font-weight:800;letter-spacing:-1px}
+.logo span {color:#967dff}
+.tagline {font-size:11px;color:var(--muted);margin-top:5px}
+.nav-title {
+  font-size:11px;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+  margin-bottom:9px;
+}
+.nav button {
+  display:block;width:100%;text-align:left;
+  padding:12px;border:0;border-radius:9px;
+  color:#aab5c9;background:transparent;
+  margin:4px 0;
+}
+.nav button:hover,.nav button.active {
+  background:#222442;color:white;
+}
+.sidebar-bottom {margin-top:auto;color:var(--muted);font-size:12px}
+.main {flex:1;min-width:0;padding:30px 5%}
+.topbar {
+  display:flex;justify-content:space-between;
+  align-items:center;gap:15px;margin-bottom:35px;
+}
+.topbar h2 {font-size:18px;margin:0}
+.profile {
+  border:1px solid var(--border);
+  border-radius:30px;padding:9px 14px;
+  color:#c9d1e2;font-size:13px;
+}
+.page {display:none;max-width:1050px;margin:auto}
+.page.active {display:block}
+.hero {
+  padding:38px;
+  border:1px solid #38305e;
+  border-radius:20px;
+  background:linear-gradient(120deg,#201b49,#18223d 65%,#132b3d);
+  margin-bottom:25px;
+}
+.hero h1 {font-size:clamp(27px,4vw,42px);margin:0 0 12px}
+.hero p {color:#bdc6dc;line-height:1.7}
+.gradient {
+  background:linear-gradient(90deg,#a68aff,#5bd9ff);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+.primary {
+  background:var(--accent);color:white;
+  padding:12px 18px;border:0;border-radius:9px;
+  font-weight:650;
+}
+.secondary {
+  background:#222b40;color:white;
+  border:1px solid var(--border);
+  padding:11px 16px;border-radius:9px;
+}
+.section-title {
+  display:flex;justify-content:space-between;
+  align-items:center;margin:27px 0 15px;
+}
+.section-title h2 {font-size:19px}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:15px;
+}
+.card {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;padding:20px;
+}
+.subject {transition:.2s;cursor:pointer}
+.subject:hover {transform:translateY(-3px);border-color:var(--accent)}
+.subject .emoji {font-size:29px}
+.subject h3 {margin:13px 0 6px}
+.subject p,.muted {color:var(--muted);font-size:13px;line-height:1.6}
+.stat {font-size:26px;font-weight:750;margin-top:10px}
+.chat-layout {
+  height:calc(100vh - 145px);
+  min-height:450px;
+  display:flex;flex-direction:column;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;overflow:hidden;
+}
+.chat-heading {padding:17px 20px;border-bottom:1px solid var(--border)}
+.messages {flex:1;overflow-y:auto;padding:22px}
+.message {margin-bottom:19px;display:flex;gap:12px}
+.avatar {
+  width:33px;height:33px;flex-shrink:0;
+  border-radius:10px;display:grid;place-items:center;
+  background:#30285a;
+}
+.bubble {
+  background:#192438;border:1px solid var(--border);
+  padding:13px 16px;border-radius:12px;
+  max-width:760px;line-height:1.7;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.user .bubble {background:#29234d}
+.chat-input {
+  display:flex;gap:10px;padding:15px;
+  border-top:1px solid var(--border);
+}
+.chat-input input {
+  flex:1;min-width:0;background:#0d1423;
+  border:1px solid var(--border);
+  border-radius:10px;padding:14px;color:white;
+  outline:none;
+}
+.chat-input input:focus {border-color:var(--accent)}
+.quiz-question {font-size:20px;line-height:1.5}
+.option {
+  display:block;width:100%;text-align:left;
+  background:#111a2a;color:white;
+  border:1px solid var(--border);
+  border-radius:10px;padding:14px;margin:10px 0;
+}
+.option:hover {border-color:var(--accent)}
+.option.selected {border-color:#9a82ff;background:#28234a}
+.option.correct {border-color:#38c98b;background:#12382d}
+.option.wrong {border-color:#f16c7b;background:#3a202b}
+.result {margin-top:15px;color:#bfc9db;line-height:1.7}
+.hidden {display:none!important}
+.footer {color:var(--muted);font-size:12px;margin-top:30px;text-align:center}
+@media(max-width:700px) {
+  .sidebar {width:68px;padding:17px 8px;gap:20px}
+  .logo {font-size:15px;text-align:center}
+  .tagline,.nav-title,.nav button span,.sidebar-bottom {display:none}
+  .nav button {text-align:center;padding:13px 2px;font-size:18px}
+  .main {padding:18px 12px}
+  .hero {padding:23px}
+  .topbar {margin-bottom:22px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div>
+    <div class="logo">Study<span>AI.</span></div>
+    <div class="tagline">YOUR PERSONAL LEARNING SPACE</div>
+  </div>
+
+  <div class="nav">
+    <div class="nav-title">Workspace</div>
+    <button class="active" onclick="showPage('home',this)">🏠 <span>Dashboard</span></button>
+    <button onclick="showPage('chat',this)">✦ <span>AI Assistant</span></button>
+    <button onclick="showPage('subjects',this)">📚 <span>Subjects</span></button>
+    <button onclick="showPage('quiz',this)">🧠 <span>Quiz Centre</span></button>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div>StudyAI Version 1.0</div>
+    <div style="margin-top:7px">Learn smarter every day.</div>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <h2 id="pageTitle">Dashboard</h2>
+  <div class="profile">🎓 Student Workspace</div>
+</header>
+
+<!-- DASHBOARD -->
+<section class="page active" id="home">
+  <div class="hero">
+    <h1>Welcome to <span class="gradient">StudyAI.</span></h1>
+    <p>Your intelligent learning companion. Explore subjects, understand difficult concepts and challenge yourself with quizzes.</p>
+    <button class="primary" onclick="showPage('chat')">Start learning →</button>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="muted">Learning subjects</div>
+      <div class="stat">7</div>
+      <div class="muted">Explore your subjects</div>
+    </div>
+    <div class="card">
+      <div class="muted">Quiz questions</div>
+      <div class="stat">10</div>
+      <div class="muted">Ready for practice</div>
+    </div>
+    <div class="card">
+      <div class="muted">Platform</div>
+      <div class="stat">AI + Quiz</div>
+      <div class="muted">Your study workspace</div>
+    </div>
+  </div>
+
+  <div class="section-title"><h2>Explore subjects</h2></div>
+  <div class="grid" id="homeSubjects"></div>
+</section>
+
+<!-- AI CHAT -->
+<section class="page" id="chat">
+  <div class="chat-layout">
+    <div class="chat-heading">
+      <strong>✦ StudyAI Assistant</strong>
+      <div class="muted">Ask questions. Understand concepts. Keep learning.</div>
+    </div>
+    <div class="messages" id="messages">
+      <div class="message">
+        <div class="avatar">✦</div>
+        <div class="bubble">Hello! Welcome to StudyAI. What would you like to learn today?</div>
+      </div>
+    </div>
+    <form class="chat-input" id="chatForm">
+      <input id="chatInput" placeholder="Ask anything about your studies..." autocomplete="off" required>
+      <button class="primary" type="submit">Send ↑</button>
+    </form>
+  </div>
+</section>
+
+<!-- SUBJECTS -->
+<section class="page" id="subjects">
+  <div class="hero">
+    <h1>Explore your <span class="gradient">subjects.</span></h1>
+    <p>Choose a subject and start exploring its concepts.</p>
+  </div>
+  <div class="grid" id="allSubjects"></div>
+</section>
+
+<!-- QUIZ -->
+<section class="page" id="quiz">
+  <div class="hero">
+    <h1>Test your <span class="gradient">knowledge.</span></h1>
+    <p>Practise with interactive questions and get your score immediately.</p>
+  </div>
+  <div class="card" id="quizStart">
+    <h2>General Knowledge Quiz</h2>
+    <p class="muted">10 questions · Multiple choice · Instant results</p>
+    <button class="primary" onclick="startQuiz()">Start quiz →</button>
+  </div>
+  <div class="card hidden" id="quizBox">
+    <div class="muted" id="progress"></div>
+    <h2 class="quiz-question" id="question"></h2>
+    <div id="options"></div>
+    <div class="result" id="feedback"></div>
+    <button class="primary hidden" id="nextBtn" onclick="nextQuestion()">Next question →</button>
+  </div>
+  <div class="card hidden" id="quizResult">
+    <h2>Quiz completed!</h2>
+    <div class="stat" id="finalScore"></div>
+    <p id="scoreMessage" class="muted"></p>
+    <button class="primary" onclick="startQuiz()">Try again</button>
+  </div>
+</section>
+
+<div class="footer">StudyAI © 2026 · Learn smarter. Understand deeper.</div>
+</main>
+</div>
+
+<script>
+// ----------------------------------
+// SUBJECTS
+// ----------------------------------
+const subjects = [
+  {name:"Mathematics",emoji:"📐",desc:"Numbers, equations and problem solving."},
+  {name:"Science",emoji:"🔬",desc:"Discover the world through science."},
+  {name:"English",emoji:"📖",desc:"Grammar, writing and literature."},
+  {name:"Urdu",emoji:"✍️",desc:"Language, grammar and literature."},
+  {name:"Arabic",emoji:"🕌",desc:"Arabic grammar and learning."},
+  {name:"Social Studies",emoji:"🌍",desc:"History, geography and civics."},
+  {name:"Computer",emoji:"💻",desc:"Technology, coding and computing."}
+];
+
+function subjectCard(s) {
+  return `<div class="card subject" onclick="askSubject('${s.name}')">
+    <div class="emoji">${s.emoji}</div>
+    <h3>${s.name}</h3>
+    <p>${s.desc}</p>
+    <span class="muted">Explore →</span>
+  </div>`;
+}
+document.getElementById("homeSubjects").innerHTML=subjects.slice(0,4).map(subjectCard).join("");
+document.getElementById("allSubjects").innerHTML=subjects.map(subjectCard).join("");
+
+// ----------------------------------
+// NAVIGATION
+// ----------------------------------
+function showPage(name,button) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(name).classList.add("active");
+  document.getElementById("pageTitle").textContent={
+    home:"Dashboard",chat:"AI Assistant",
+    subjects:"Subjects",quiz:"Quiz Centre"
+  }[name];
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  if(button) button.classList.add("active");
+  else {
+    const nav=[...document.querySelectorAll(".nav button")];
+    nav.forEach(b=>{
+      if(b.getAttribute("onclick")?.includes(`'${name}'`)) b.classList.add("active");
+    });
+  }
+}
+
+function askSubject(subject) {
+  showPage("chat");
+  document.getElementById("chatInput").value=
+    `Teach me ${subject} with clear explanations and examples.`;
+  document.getElementById("chatInput").focus();
+}
+
+// ----------------------------------
+// AI CHAT BACKEND CONNECTION
+// ----------------------------------
+
+// Replace this with your deployed backend URL later.
+// Never put an AI provider API key in this file.
+const API_URL = "YOUR_BACKEND_URL/api/chat";
+
+const form=document.getElementById("chatForm");
+const input=document.getElementById("chatInput");
+const messages=document.getElementById("messages");
+
+function addMessage(text,type) {
+  const div=document.createElement("div");
+  div.className="message "+type;
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  avatar.textContent=type==="user"?"👤":"✦";
+  const bubble=document.createElement("div");
+  bubble.className="bubble";
+  bubble.textContent=text;
+  div.append(avatar,bubble);
+  messages.appendChild(div);
+  messages.scrollTop=messages.scrollHeight;
+  return bubble;
+}
+
+form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const question=input.value.trim();
+  if(!question) return;
+
+  addMessage(question,"user");
+  input.value="";
+
+  const reply=addMessage("Thinking...","assistant");
+
+  try {
+    if(API_URL.startsWith("YOUR_BACKEND_URL")) {
+      throw new Error("BACKEND_NOT_CONFIGURED");
+    }
+
+    const response=await fetch(API_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({message:question})
+    });
+
+    if(!response.ok) throw new Error("Server error: "+response.status);
+    const data=await response.json();
+
+    reply.textContent=data.answer || "No answer was returned.";
+  } catch(error) {
+    reply.textContent=error.message==="BACKEND_NOT_CONFIGURED"
+      ?"Your StudyAI interface is ready! The secure AI backend has not been connected yet. We will connect the real AI model in the next development step."
+      :"I couldn't connect to the AI server. Please check your backend deployment and try again.";
+  }
+});
+
+// ----------------------------------
+// QUIZ ENGINE
+// ----------------------------------
+const questions=[
+ {q:"What is the chemical formula of water?",o:["CO₂","H₂O","O₂","NaCl"],a:1,e:"Water consists of two hydrogen atoms and one oxygen atom."},
+ {q:"What is 12 × 8?",o:["84","92","96","108"],a:2,e:"12 multiplied by 8 equals 96."},
+ {q:"Which planet is known as the Red Planet?",o:["Venus","Mars","Jupiter","Mercury"],a:1,e:"Mars is called the Red Planet because of its iron-rich surface."},
+ {q:"Which organelle produces most cellular ATP?",o:["Nucleus","Ribosome","Mitochondrion","Cell wall"],a:2,e:"Mitochondria are the main sites of aerobic cellular respiration."},
+ {q:"How many sides does a hexagon have?",o:["Five","Six","Seven","Eight"],a:1,e:"A hexagon is a polygon with six sides."},
+ {q:"Which gas do plants absorb during photosynthesis?",o:["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],a:2,e:"Plants absorb carbon dioxide and use it in photosynthesis."},
+ {q:"What is the plural of 'child'?",o:["Childs","Children","Childes","Childrens"],a:1,e:"Children is the irregular plural form of child."},
+ {q:"Which is the largest ocean on Earth?",o:["Atlantic","Indian","Arctic","Pacific"],a:3,e:"The Pacific Ocean is Earth's largest ocean."},
+ {q:"What does CPU stand for?",o:["Central Processing Unit","Computer Personal Unit","Central Program Utility","Control Processing User"],a:0,e:"CPU stands for Central Processing Unit."},
+ {q:"What is the value of 3² + 4²?",o:["12","25","49","14"],a:1,e:"3² + 4² = 9 + 16 = 25."}
+];
+
+let current=0,score=0,answered=false;
+
+function startQuiz() {
+  current=0;
+  score=0;
+  document.getElementById("quizStart").classList.add("hidden");
+  document.getElementById("quizResult").classList.add("hidden");
+  document.getElementById("quizBox").classList.remove("hidden");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered=false;
+  const q=questions[current];
+  document.getElementById("progress").textContent=
+    `QUESTION ${current+1} OF ${questions.length}`;
+  document.getElementById("question").textContent=q.q;
+  document.getElementById("feedback").textContent="";
+  document.getElementById("nextBtn").classList.add("hidden");
+
+  document.getElementById("options").innerHTML="";
+  q.o.forEach((option,index)=>{
+    const btn=document.createElement("button");
+    btn.className="option";
+    btn.textContent=String.fromCharCode(65+index)+". "+option;
+    btn.onclick=()=>selectAnswer(index,btn);
+    document.getElementById("options").appendChild(btn);
+  });
+}
+
+function selectAnswer(index,button) {
+  if(answered) return;
+  answered=true;
+  const q=questions[current];
+  const buttons=document.querySelectorAll(".option");
+
+  buttons.forEach((btn,i)=>{
+    btn.disabled=true;
+    if(i===q.a) btn.classList.add("correct");
+  });
+
+  if(index===q.a) {
+    score++;
+    document.getElementById("feedback").textContent="✓ Correct! "+q.e;
+  } else {
+    button.classList.add("wrong");
+    document.getElementById("feedback").textContent="Not quite. "+q.e;
+  }
+  document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function nextQuestion() {
+  current++;
+  if(current<questions.length) {
+    renderQuestion();
+  } else {
+    document.getElementById("quizBox").classList.add("hidden");
+    document.getElementById("quizResult").classList.remove("hidden");
+    document.getElementById("finalScore").textContent=
+      score+" / "+questions.length;
+    document.getElementById("scoreMessage").textContent=
+      score>=8?"Excellent work! Keep learning.": 
+      score>=5?"Good effort! Review your explanations and try again.":
+      "Keep practising. Every question is an opportunity to learn.";
+  }
+}
+</script>
+</body>
+</html>
